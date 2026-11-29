@@ -78,7 +78,7 @@ public abstract class ChessPiece extends Piece {
     @ ensures \result.getColumn() == (char) ('a' + position.getColumn());
     @ ensures \result.getRow() == 8 - position.getRow();
     @*/
-    public /*@ pure @*/ ChessPosition getChessPosition(){
+    public /*@ spec_pure @*/ ChessPosition getChessPosition(){
         return ChessPosition.fromPosition(position);
     }
 }
