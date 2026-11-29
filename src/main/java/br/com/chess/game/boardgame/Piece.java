@@ -41,7 +41,7 @@ public abstract class Piece {
       @ requires 0 <= position.getColumn() && position.getColumn() < board.columns;
       @ assignable \nothing;
       @*/
-    public boolean possibleMove(Position position) {
+    public /*@ pure @*/ boolean possibleMove(Position position) {
         return possibleMoves()[position.getRow()][position.getColumn()];
     }
     
@@ -49,7 +49,7 @@ public abstract class Piece {
       @ requires board != null;
       @ assignable \nothing;
       @*/
-    public boolean isThereAnyPossibleMove() {
+    public /*@ pure @*/ boolean isThereAnyPossibleMove() {
         boolean[][] mat = possibleMoves();
         /*@ loop_invariant 0 <= i && i <= mat.length;
           @ decreases mat.length - i;
