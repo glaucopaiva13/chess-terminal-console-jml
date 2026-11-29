@@ -12,9 +12,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+// CONCLUÍDO (em partes, acho que ainda falta algumas coisas)
+
 public class ChessMatch {
-    private /*@ spec_public @*/ ChessPiece enPassantVulnerable;
-    private /*@ spec_public @*/ ChessPiece promoted;
+    private /*@ spec_public nullable @*/ ChessPiece enPassantVulnerable;
+    private /*@ spec_public nullable @*/ ChessPiece promoted;
     private /*@ spec_public @*/ Board board;
     private /*@ spec_public @*/ Integer turn;
     private /*@ spec_public @*/ Color currentPlayer;
@@ -24,17 +26,25 @@ public class ChessMatch {
     private /*@ spec_public @*/ List<Piece> piecesOnTheBoard = new ArrayList<>();
     private /*@ spec_public @*/ List<Piece> capturedPieces = new ArrayList<>();
 
+    /*@ public invariant board != null;
+    @ public invariant board.getRows() == 8 && board.getColumns() == 8;
+    @ public invariant turn != null && turn >= 1;
+    @ public invariant currentPlayer == Color.WHITE || currentPlayer == Color.BLACK;
+    @ public invariant piecesOnTheBoard != null && capturedPieces != null;
+    @ public invariant checkMate ==> check;
+    @*/
+
     /*@ public normal_behavior
     @ ensures \result == turn;
     @*/
-    public Integer getTurn() {
+    public /*@ spec_pure @*/ Integer getTurn() {
         return turn;
     }
 
     /*@ public normal_behavior
     @ ensures \result == currentPlayer;
     @*/
-    public Color getCurrentPlayer() {
+    public /*@ spec_pure @*/ Color getCurrentPlayer() {
         return currentPlayer;
     }
 
@@ -47,22 +57,22 @@ public class ChessMatch {
 
     /*@ public normal_behavior
     @ ensures \result == checkMate;
-     @*/
-    public boolean isCheckMate() {
+    @*/
+    public /*@ pure @*/ boolean isCheckMate() {
         return checkMate;
     }
 
     /*@ public normal_behavior
     @ ensures \result == enPassantVulnerable;
     @*/
-    public /*@ spec_pure @*/ ChessPiece getEnPassantVulnerable() {
+    public /*@ spec_pure nullable @*/ ChessPiece getEnPassantVulnerable() {
         return enPassantVulnerable;
     }
 
     /*@ public normal_behavior
     @ ensures \result == promoted;
     @*/
-    public ChessPiece getPromoted() {
+    public /*@ spec_pure nullable @*/ ChessPiece getPromoted() {
         return promoted;
     }
 
@@ -72,6 +82,10 @@ public class ChessMatch {
     @ ensures board.getColumns() == 8;
     @ ensures turn == 1;
     @ ensures currentPlayer == Color.WHITE;
+    @ ensures !check && !checkMate;
+    @ ensures enPassantVulnerable == null && promoted == null;
+    @ ensures piecesOnTheBoard.size() == 32;
+    @ ensures capturedPieces.isEmpty();
     @*/
     public ChessMatch() {
         this.board = new Board(8, 8);
@@ -84,30 +98,30 @@ public class ChessMatch {
     @ requires board != null;
     @ requires board.getRows() >= 0 && board.getColumns() >= 0;
     @ requires (\forall int i; 0 <= i && i < board.getRows();
-    @            (\forall int j; 0 <= j && j < board.getColumns();
-    @              board.piece(i, j) == null || board.piece(i, j) instanceof ChessPiece));
+    @ (\forall int j; 0 <= j && j < board.getColumns();
+    @ board.piece(i, j) == null || board.piece(i, j) instanceof ChessPiece));
     @ assignable \nothing;
     @ ensures \result != null;
     @ ensures \result.length == board.getRows();
     @ ensures (\forall int i; 0 <= i && i < board.getRows();
-    @           \result[i] != null && \result[i].length == board.getColumns());
+    @ \result[i] != null && \result[i].length == board.getColumns());
     @ ensures (\forall int i; 0 <= i && i < board.getRows();
-    @           (\forall int j; 0 <= j && j < board.getColumns();
-    @             \result[i][j] == board.piece(i, j)));
+    @ (\forall int j; 0 <= j && j < board.getColumns();
+    @ \result[i][j] == board.piece(i, j)));
     @*/
     public /*@ spec_pure nullable @*/ ChessPiece[][] getPieces() {
         /*@ nullable @*/ ChessPiece[][] mat = new ChessPiece[board.getRows()][board.getColumns()];
         /*@ loop_invariant 0 <= i && i <= board.getRows();
         @ loop_invariant (\forall int r; 0 <= r && r < i;
-        @                  (\forall int c; 0 <= c && c < board.getColumns();
-        @                    mat[r][c] == board.piece(r, c)));
+        @ (\forall int c; 0 <= c && c < board.getColumns();
+        @ mat[r][c] == board.piece(r, c)));
         @ loop_modifies mat[*][*];
         @ decreases board.getRows() - i;
         @*/
         for (int i = 0; i < board.getRows(); i++) {
             /*@ loop_invariant 0 <= j && j <= board.getColumns();
             @ loop_invariant (\forall int c; 0 <= c && c < j;
-            @                  mat[i][c] == board.piece(i, c));
+            @ mat[i][c] == board.piece(i, c));
             @ loop_modifies mat[i][*];
             @ decreases board.getColumns() - j;
             @*/
@@ -118,8 +132,47 @@ public class ChessMatch {
         return mat;
     }
 
-    //@ skipesc
-    public ChessPiece performChessMove(ChessPosition sourcePosition, ChessPosition targetPosition) {
+    /*@ public normal_behavior
+    @ requires sourcePosition != null && targetPosition != null;
+    @ requires board != null && currentPlayer != null;
+    @ assignable promoted, check, checkMate, enPassantVulnerable,
+    @ currentPlayer, turn, board.*, piecesOnTheBoard.*, capturedPieces.*;
+    @
+    @ // 1. O jogador que realizou o movimento não pode terminar em xeque
+    @ ensures !testCheck(\old(currentPlayer));
+    @
+    @ // 2. Promoção: ocorre se, e somente se, um peão atingir a linha 0 (brancas) ou 7 (pretas)
+    @ ensures (\old(board.piece(sourcePosition.toPosition())) instanceof Pawn &&
+    @ ((\old(currentPlayer) == Color.WHITE && targetPosition.toPosition().getRow() == 0) ||
+    @ (\old(currentPlayer) == Color.BLACK && targetPosition.toPosition().getRow() == 7)))
+    @ <==> (promoted != null);
+    @
+    @ // 3. Atualização de xeque e xeque-mate para o oponente
+    @ ensures check == testCheck(opponent(\old(currentPlayer)));
+    @ ensures checkMate == testCheckMate(opponent(\old(currentPlayer)));
+    @
+    @ // 4. Progressão de turno (só avança se não houver xeque-mate)
+    @ ensures !checkMate ==> (currentPlayer == opponent(\old(currentPlayer)) && turn == \old(turn) + 1);
+    @ ensures checkMate ==> (currentPlayer == \old(currentPlayer) && turn == \old(turn));
+    @
+    @ // 5. Regra do En Passant (peão movendo 2 casas na vertical)
+    @ ensures (\old(board.piece(sourcePosition.toPosition())) instanceof Pawn &&
+    @ (targetPosition.toPosition().getRow() == sourcePosition.toPosition().getRow() - 2 ||
+    @ targetPosition.toPosition().getRow() == sourcePosition.toPosition().getRow() + 2))
+    @ ? (enPassantVulnerable == board.piece(targetPosition.toPosition()))
+    @ : (enPassantVulnerable == null);
+    @
+    @ // 6. Retorno da peça capturada (pode ser null caso a casa estivesse vazia)
+    @ ensures \result == null || \result instanceof ChessPiece;
+    @
+    @ also
+    @
+    @ public exceptional_behavior
+    @ requires sourcePosition != null && targetPosition != null;
+    @ assignable board.*, piecesOnTheBoard.*, capturedPieces.*;
+    @ signals_only ChessException;
+    @*/
+    public /*@ nullable @*/ ChessPiece performChessMove(ChessPosition sourcePosition, ChessPosition targetPosition) {
         Position source = sourcePosition.toPosition();
         Position target = targetPosition.toPosition();
         validateSourcePosition(source);
@@ -135,7 +188,7 @@ public class ChessMatch {
         promoted = null;
         if(movedPiece instanceof Pawn){
             if((movedPiece.getColor() == Color.WHITE && target.getRow() == 0 )||(movedPiece.getColor() == Color.BLACK && target.getRow() == 7 )){
-                promoted =  (ChessPiece)board.piece(target);
+                promoted = (ChessPiece)board.piece(target);
                 promoted = replacepromotedPiece("A");
             }
         }
@@ -159,6 +212,30 @@ public class ChessMatch {
         return (ChessPiece) capturedPiece;
     }
 
+    /*@ public normal_behavior
+    @ requires promoted != null;
+    @ requires type != null && (type.equals("T") || type.equals("A") || type.equals("C") || type.equals("B"));
+    @ assignable board.*, piecesOnTheBoard.*;
+    @ ensures \result != null;
+    @ ensures piecesOnTheBoard.contains(\result);
+    @ ensures !piecesOnTheBoard.contains(\old(promoted));
+    @ ensures board.piece(\old(promoted).getChessPosition().toPosition()) == \result;
+    @
+    @ also
+    @
+    @ public exceptional_behavior
+    @ requires promoted == null;
+    @ assignable \nothing;
+    @ signals_only IllegalStateException;
+    @
+    @ also
+    @
+    @ public exceptional_behavior
+    @ requires promoted != null;
+    @ requires type != null && !type.equals("T") && !type.equals("A") && !type.equals("C") && !type.equals("B");
+    @ assignable \nothing;
+    @ signals_only InvalidParameterException;
+    @*/
     //@ skipesc
     public ChessPiece replacepromotedPiece(String type){
         if(promoted == null){
@@ -178,6 +255,16 @@ public class ChessMatch {
         return newPiece;
     }
 
+    /*@ private normal_behavior
+    @ requires type != null && color != null;
+    @ assignable \nothing;
+    @ ensures \result != null;
+    @ ensures \result.getColor() == color;
+    @ ensures type.equals("B") ==> \result instanceof Bishop;
+    @ ensures type.equals("C") ==> \result instanceof Knight;
+    @ ensures type.equals("A") ==> \result instanceof Queen;
+    @ ensures (!type.equals("B") && !type.equals("C") && !type.equals("A")) ==> \result instanceof Rook;
+    @*/
     //@ skipesc
     private ChessPiece newPiece(String type, Color color) {
         if (type.equals("B")) return new Bishop(board, color);
@@ -186,6 +273,25 @@ public class ChessMatch {
         return new Rook(board, color);
     }
 
+    /*@ private normal_behavior
+    @ requires position != null;
+    @ requires board.thereIsAPiece(position);
+    @ requires board.piece(position) instanceof ChessPiece;
+    @ requires currentPlayer == ((ChessPiece) board.piece(position)).getColor();
+    @ requires board.piece(position).isThereAnyPossibleMove();
+    @ assignable \nothing;
+    @
+    @ also
+    @
+    @ private exceptional_behavior
+    @ requires position != null;
+    @ requires !board.thereIsAPiece(position)
+    @ || !(board.piece(position) instanceof ChessPiece)
+    @ || currentPlayer != ((ChessPiece) board.piece(position)).getColor()
+    @ || !board.piece(position).isThereAnyPossibleMove();
+    @ assignable \nothing;
+    @ signals_only ChessException;
+    @*/
     //@ skipesc
     private void validateSourcePosition(Position position) {
         if (!board.thereIsAPiece(position)) {
@@ -199,6 +305,18 @@ public class ChessMatch {
         }
     }
 
+    /*@ public normal_behavior
+    @ requires sourcePosition != null;
+    @ assignable \nothing;
+    @ ensures \result != null;
+    @
+    @ also
+    @
+    @ public exceptional_behavior
+    @ requires sourcePosition != null;
+    @ assignable \nothing;
+    @ signals_only ChessException;
+    @*/
     //@ skipesc
     public boolean[][] possibleMoves(ChessPosition sourcePosition) {
         Position position = sourcePosition.toPosition();
@@ -206,8 +324,16 @@ public class ChessMatch {
         return board.piece(position).possibleMoves();
     }
 
+    /*@ private normal_behavior
+    @ requires source != null && target != null;
+    @ requires board.piece(source) instanceof ChessPiece;
+    @ assignable board.*, piecesOnTheBoard.*, capturedPieces.*;
+    @ ensures board.piece(source) == null;
+    @ ensures board.piece(target) == \old(board.piece(source));
+    @ ensures \result == null || \result instanceof ChessPiece;
+    @*/
     //@ skipesc
-    private Piece makeMove(Position source, Position target) {
+    private /*@ nullable @*/ Piece makeMove(Position source, Position target) {
         ChessPiece p = (ChessPiece) board.removePiece(source);
         p.increaseMoveCount();
         Piece capturedPiece = board.removePiece(target);
@@ -252,8 +378,15 @@ public class ChessMatch {
         return capturedPiece;
     }
 
+    /*@ private normal_behavior
+    @ requires source != null && target != null;
+    @ requires board.piece(target) instanceof ChessPiece;
+    @ assignable board.*, piecesOnTheBoard.*, capturedPieces.*;
+    @ ensures board.piece(source) == \old(board.piece(target));
+    @ ensures board.piece(target) == captured;
+    @*/
     //@ skipesc
-    private void undoMove(Position source, Position target, Piece captured) {
+    private void undoMove(Position source, Position target, /*@ nullable @*/ Piece captured) {
         ChessPiece p = (ChessPiece) board.removePiece(target);
         p.decreaseMoveCount();
         board.placePiece(p, source);
@@ -296,6 +429,20 @@ public class ChessMatch {
         }
     }
 
+    /*@ private normal_behavior
+    @ requires source != null && target != null;
+    @ requires board.piece(source) != null;
+    @ requires board.piece(source).possibleMove(target);
+    @ assignable \nothing;
+    @
+    @ also
+    @
+    @ private exceptional_behavior
+    @ requires source != null && target != null;
+    @ requires board.piece(source) == null || !board.piece(source).possibleMove(target);
+    @ assignable \nothing;
+    @ signals_only ChessException;
+    @*/
     //@ skipesc
     private void validateTargetPosition(Position source, Position target) {
         if (!board.piece(source).possibleMove(target)) {
@@ -303,23 +450,52 @@ public class ChessMatch {
         }
     }
 
-    //@ skipesc
+    /*@ private normal_behavior
+    @ assignable turn, currentPlayer;
+    @ ensures turn == \old(turn) + 1;
+    @ ensures currentPlayer == opponent(\old(currentPlayer));
+    @*/
     private void nextTurn() {
         turn++;
         currentPlayer = (currentPlayer == Color.WHITE) ? Color.BLACK : Color.WHITE;
     }
 
+    /*@ private normal_behavior
+    @ requires piece != null;
+    @ requires 'a' <= column && column <= 'h';
+    @ requires 1 <= row && row <= 8;
+    @ assignable board.*, piecesOnTheBoard.*;
+    @ ensures piecesOnTheBoard.contains(piece);
+    @*/
     //@ skipesc
     private void placeNewPiece(char column, int row, ChessPiece piece) {
         board.placePiece(piece, new ChessPosition(column, row).toPosition());
         piecesOnTheBoard.add(piece);
     }
 
-    //@ skipesc
-    private Color opponent(Color color) {
+    /*@ private normal_behavior
+    @ requires color != null;
+    @ ensures \result == (color == Color.WHITE ? Color.BLACK : Color.WHITE);
+    @*/
+    private /*@ spec_public spec_pure @*/ Color opponent(Color color) {
         return (color == Color.WHITE) ? Color.BLACK : Color.WHITE;
     }
 
+    /*@ private normal_behavior
+    @ requires color != null;
+    @ requires (\exists Piece p; piecesOnTheBoard.contains(p); p instanceof King && ((ChessPiece) p).getColor() == color);
+    @ assignable \nothing;
+    @ ensures \result != null && \result instanceof King;
+    @ ensures \result.getColor() == color;
+    @
+    @ also
+    @
+    @ private exceptional_behavior
+    @ requires color != null;
+    @ requires !(\exists Piece p; piecesOnTheBoard.contains(p); p instanceof King && ((ChessPiece) p).getColor() == color);
+    @ assignable \nothing;
+    @ signals_only IllegalStateException;
+    @*/
     //@ skipesc
     private ChessPiece king(Color color) {
         List<Piece> list = listColorPieces(color);
@@ -331,6 +507,13 @@ public class ChessMatch {
         throw new IllegalStateException("Não existe um rei com a cor " + color);
     }
 
+    /*@ private normal_behavior
+    @ requires color != null;
+    @ assignable \nothing;
+    @ ensures \result != null;
+    @ ensures (\forall Piece p; \result.contains(p);
+    @ piecesOnTheBoard.contains(p) && p instanceof ChessPiece && ((ChessPiece) p).getColor() == color);
+    @*/
     //@ skipesc
     private List<Piece> listColorPieces(Color color) {
         return piecesOnTheBoard.stream()
@@ -339,8 +522,12 @@ public class ChessMatch {
                 .collect(Collectors.toList());
     }
 
+    /*@ private normal_behavior
+    @ requires color != null;
+    @ assignable \nothing;
+    @*/
     //@ skipesc
-    private boolean testCheck(Color color) {
+    private /*@ spec_public pure @*/ boolean testCheck(Color color) {
         Position kingPosition = king(color).getChessPosition().toPosition();
         List<Piece> opponentPieces = listColorPieces(opponent(color));
 
@@ -353,8 +540,13 @@ public class ChessMatch {
         return false;
     }
 
+    /*@ private normal_behavior
+    @ requires color != null;
+    @ assignable \nothing;
+    @ ensures \result ==> testCheck(color);
+    @*/
     //@ skipesc
-    private boolean testCheckMate(Color color) {
+    private /*@ spec_public pure @*/ boolean testCheckMate(Color color) {
         if (!testCheck(color)) {
             return false;
         }
@@ -380,6 +572,10 @@ public class ChessMatch {
 
     }
 
+    /*@ private normal_behavior
+    @ assignable board.*, piecesOnTheBoard.*;
+    @ ensures piecesOnTheBoard.size() == 32;
+    @*/
     //@ skipesc
     private void initialSetup() {
         placeNewPiece('a', 1, new Rook(board, Color.WHITE));
