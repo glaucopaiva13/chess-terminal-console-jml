@@ -50,7 +50,7 @@ public class ChessPosition {
     @ ensures \result.row == 8 - row;
     @ ensures \result.column == column - 'a';
     @*/
-    protected /*@ pure @*/Position toPosition(){
+    protected /*@ spec_public spec_pure @*/ Position toPosition(){
         return new Position(8 - row, column - 'a'); 
     }
 
