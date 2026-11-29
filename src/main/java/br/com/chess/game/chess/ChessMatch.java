@@ -236,7 +236,7 @@ public class ChessMatch {
     @ assignable \nothing;
     @ signals_only InvalidParameterException;
     @*/
-    //@ skipesc
+    //
     public ChessPiece replacepromotedPiece(String type){
         if(promoted == null){
             throw new IllegalStateException("Não há peça para ser promovida");
@@ -265,7 +265,7 @@ public class ChessMatch {
     @ ensures type.equals("A") ==> \result instanceof Queen;
     @ ensures (!type.equals("B") && !type.equals("C") && !type.equals("A")) ==> \result instanceof Rook;
     @*/
-    //@ skipesc
+    //
     private ChessPiece newPiece(String type, Color color) {
         if (type.equals("B")) return new Bishop(board, color);
         if (type.equals("C")) return new Knight(board, color);
@@ -292,7 +292,7 @@ public class ChessMatch {
     @ assignable \nothing;
     @ signals_only ChessException;
     @*/
-    //@ skipesc
+    //
     private void validateSourcePosition(Position position) {
         if (!board.thereIsAPiece(position)) {
             throw new ChessException("Não há nenhuma peça na posição de origem.");
@@ -317,7 +317,7 @@ public class ChessMatch {
     @ assignable \nothing;
     @ signals_only ChessException;
     @*/
-    //@ skipesc
+    //
     public boolean[][] possibleMoves(ChessPosition sourcePosition) {
         Position position = sourcePosition.toPosition();
         validateSourcePosition(position);
@@ -332,7 +332,7 @@ public class ChessMatch {
     @ ensures board.piece(target) == \old(board.piece(source));
     @ ensures \result == null || \result instanceof ChessPiece;
     @*/
-    //@ skipesc
+    //
     private /*@ nullable @*/ Piece makeMove(Position source, Position target) {
         ChessPiece p = (ChessPiece) board.removePiece(source);
         p.increaseMoveCount();
@@ -385,7 +385,7 @@ public class ChessMatch {
     @ ensures board.piece(source) == \old(board.piece(target));
     @ ensures board.piece(target) == captured;
     @*/
-    //@ skipesc
+    //
     private void undoMove(Position source, Position target, /*@ nullable @*/ Piece captured) {
         ChessPiece p = (ChessPiece) board.removePiece(target);
         p.decreaseMoveCount();
@@ -443,7 +443,7 @@ public class ChessMatch {
     @ assignable \nothing;
     @ signals_only ChessException;
     @*/
-    //@ skipesc
+    //
     private void validateTargetPosition(Position source, Position target) {
         if (!board.piece(source).possibleMove(target)) {
             throw new ChessException("A peça escolhida não pode se mover para a posição escolhida");
@@ -467,7 +467,7 @@ public class ChessMatch {
     @ assignable board.*, piecesOnTheBoard.*;
     @ ensures piecesOnTheBoard.contains(piece);
     @*/
-    //@ skipesc
+    //
     private void placeNewPiece(char column, int row, ChessPiece piece) {
         board.placePiece(piece, new ChessPosition(column, row).toPosition());
         piecesOnTheBoard.add(piece);
@@ -496,7 +496,7 @@ public class ChessMatch {
     @ assignable \nothing;
     @ signals_only IllegalStateException;
     @*/
-    //@ skipesc
+    //
     private ChessPiece king(Color color) {
         List<Piece> list = listColorPieces(color);
         for (Piece p : list) {
@@ -514,7 +514,7 @@ public class ChessMatch {
     @ ensures (\forall Piece p; \result.contains(p);
     @ piecesOnTheBoard.contains(p) && p instanceof ChessPiece && ((ChessPiece) p).getColor() == color);
     @*/
-    //@ skipesc
+    //
     private List<Piece> listColorPieces(Color color) {
         return piecesOnTheBoard.stream()
                 .filter(x -> ((ChessPiece) x)
@@ -526,7 +526,7 @@ public class ChessMatch {
     @ requires color != null;
     @ assignable \nothing;
     @*/
-    //@ skipesc
+    //
     private /*@ spec_public pure @*/ boolean testCheck(Color color) {
         Position kingPosition = king(color).getChessPosition().toPosition();
         List<Piece> opponentPieces = listColorPieces(opponent(color));
@@ -545,7 +545,7 @@ public class ChessMatch {
     @ assignable \nothing;
     @ ensures \result ==> testCheck(color);
     @*/
-    //@ skipesc
+    //
     private /*@ spec_public pure @*/ boolean testCheckMate(Color color) {
         if (!testCheck(color)) {
             return false;
@@ -576,6 +576,7 @@ public class ChessMatch {
     @ assignable board.*, piecesOnTheBoard.*;
     @ ensures piecesOnTheBoard.size() == 32;
     @*/
+    // Esse método em específico cria vários objetos distintos, então é melhor deixar ele com skipesc 
     //@ skipesc
     private void initialSetup() {
         placeNewPiece('a', 1, new Rook(board, Color.WHITE));
