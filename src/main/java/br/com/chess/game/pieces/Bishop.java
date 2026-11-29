@@ -11,6 +11,7 @@ public class Bishop extends ChessPiece {
     /*@ public normal_behavior
     @ requires board != null;
     @ requires color != null;
+    @ assignable \nothing;
     @ ensures this.board == board;
     @ ensures this.color == color;
     @*/

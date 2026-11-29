@@ -16,6 +16,7 @@ public class King extends ChessPiece {
     @ requires board != null;
     @ requires color != null;
     @ requires chessMatch != null;
+    @ assignable \nothing;
     @ ensures this.board == board;
     @ ensures this.color == color;
     @ ensures this.chessMatch == chessMatch;
