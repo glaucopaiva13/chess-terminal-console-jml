@@ -266,7 +266,7 @@ public class ChessMatch {
     @ ensures (!type.equals("B") && !type.equals("C") && !type.equals("A")) ==> \result instanceof Rook;
     @*/
     //
-    private ChessPiece newPiece(String type, Color color) {
+    private /*@ spec_pure @*/ ChessPiece newPiece(String type, Color color) {
         if (type.equals("B")) return new Bishop(board, color);
         if (type.equals("C")) return new Knight(board, color);
         if (type.equals("A")) return new Queen(board, color);
@@ -497,7 +497,7 @@ public class ChessMatch {
     @ signals_only IllegalStateException;
     @*/
     //
-    private ChessPiece king(Color color) {
+    private /*@ spec_pure @*/ ChessPiece king(Color color) {
         List<Piece> list = listColorPieces(color);
         for (Piece p : list) {
             if (p instanceof King) {
@@ -573,7 +573,10 @@ public class ChessMatch {
     }
 
     /*@ private normal_behavior
+    @ requires board != null && board.getRows() == 8 && board.getColumns() == 8;
     @ assignable board.*, piecesOnTheBoard.*;
+    @ ensures \invariant_for(board);
+    @ ensures board.getRows() == 8 && board.getColumns() == 8;
     @ ensures piecesOnTheBoard.size() == 32;
     @*/
     // Esse método em específico cria vários objetos distintos, então é melhor deixar ele com skipesc 
