@@ -15,7 +15,7 @@ public class Knight extends ChessPiece {
     @ ensures this.board == board;
     @ ensures this.color == color;
      @*/
-    public Knight(Board board, Color color) {
+    public /*@ pure @*/ Knight(Board board, Color color) {
         super(board, color);
     }
 

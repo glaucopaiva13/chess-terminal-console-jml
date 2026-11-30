@@ -16,7 +16,7 @@ public class Queen extends ChessPiece {
     @ ensures this.board == board;
     @ ensures this.color == color;
      @*/
-    public Queen(Board board, Color color) {
+    public /*@ pure @*/ Queen(Board board, Color color) {
         super(board, color);
     }
 

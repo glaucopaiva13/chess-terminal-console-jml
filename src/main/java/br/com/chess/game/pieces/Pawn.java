@@ -19,7 +19,7 @@ public class Pawn extends ChessPiece {
     @ ensures this.color == color;
     @ ensures this.chessMatch == chessMatch;
     @*/
-    public Pawn(Board board, Color color, ChessMatch chessMatch) {
+    public /*@ pure @*/ Pawn(Board board, Color color, ChessMatch chessMatch) {
         super(board, color);
         this.chessMatch = chessMatch;
     }

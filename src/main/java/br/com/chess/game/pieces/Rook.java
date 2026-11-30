@@ -16,7 +16,7 @@ public class Rook extends ChessPiece {
     @ ensures this.board == board;
     @ ensures this.color == color;
     @*/
-    public Rook(Board board, Color color) {
+    public /*@ pure @*/ Rook(Board board, Color color) {
         super(board, color);
     }
 

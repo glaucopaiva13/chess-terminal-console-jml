@@ -15,7 +15,7 @@ public class Bishop extends ChessPiece {
     @ ensures this.board == board;
     @ ensures this.color == color;
     @*/
-    public Bishop(Board board, Color color) {
+    public /*@ pure @*/ Bishop(Board board, Color color) {
         super(board, color);
     }
 
