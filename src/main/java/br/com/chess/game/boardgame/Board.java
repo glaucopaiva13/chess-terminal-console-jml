@@ -15,6 +15,13 @@ public class Board {
     //@ public invariant pieces.length == rows;
     //@ public invariant (\forall int i; 0 <= i && i < rows; pieces[i] != null && pieces[i].length == columns);
 
+    //@ public initially (\forall int i, j; 0 <= i && i < rows && 0 <= j && j < columns; pieces[i][j] == null);
+
+    //@ public constraint rows == \old(rows);
+    //@ public constraint columns == \old(columns);
+    //@ public constraint pieces == \old(pieces);
+    //@ public constraint (\forall int i; 0 <= i && i < rows; pieces[i] == \old(pieces[i]));
+
     /*@ public normal_behavior
       @ requires rows >= 1; 
       @ requires columns >= 1;

@@ -12,6 +12,9 @@ public abstract class Piece {
     //@ private represents boardModel = board;
     //@ protected represents positionModel = position;
 
+    //@ public instance initially positionModel == null;
+    //@ public instance constraint boardModel == \old(boardModel);
+
     //@ public instance invariant boardModel != null;
     /*@ public instance invariant positionModel != null ==>
     @ (0 <= positionModel.getRow() && positionModel.getRow() < boardModel.rows &&
