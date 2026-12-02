@@ -11,27 +11,25 @@ public class Bishop extends ChessPiece {
     /*@ public normal_behavior
     @ requires board != null;
     @ requires color != null;
-    @ assignable \nothing;
-    @ ensures this.board == board;
-    @ ensures this.color == color;
+    @ ensures this.boardModel == board;
+    @ ensures this.positionModel == null;
+    @ ensures this.colorModel == color;
+    @ ensures this.moveCountModel == 0;
     @*/
     public /*@ pure @*/ Bishop(Board board, Color color) {
         super(board, color);
     }
 
     /*@ also
-    @ requires getBoard() != null;
-    @ requires position != null;
-    @ requires getBoard().positionExists(position);
-    @ requires getBoard().getRows() > 0;
-    @ requires getBoard().getColumns() > 0;
+    @ public normal_behavior
+    @ requires positionModel != null;
     @ assignable \nothing;
     @ ensures \result != null;
     @ ensures \fresh(\result);
-    @ ensures \result.length == getBoard().getRows();
+    @ ensures \result.length == boardModel.rows;
     @*/
     @Override
-    public boolean[][] possibleMoves() {
+    public /*@ spec_pure @*/ boolean[][] possibleMoves() {
 
         boolean[][] mat = new boolean[getBoard().getRows()][getBoard().getColumns()];
 

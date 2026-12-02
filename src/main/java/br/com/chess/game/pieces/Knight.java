@@ -12,45 +12,43 @@ public class Knight extends ChessPiece {
     @ requires board != null;
     @ requires color != null;
     @ assignable \nothing;
-    @ ensures this.board == board;
-    @ ensures this.color == color;
-     @*/
+    @ ensures this.boardModel == board;
+    @ ensures this.positionModel == null;
+    @ ensures this.colorModel == color;
+    @ ensures this.moveCountModel == 0;
+    @*/
     public /*@ pure @*/ Knight(Board board, Color color) {
         super(board, color);
     }
 
-    public /*@ skipesc @*/ String toString(){
+    public /*@ skipesc @*/ String toString() {
         return "C";
     }
-    
+
     /*@ private normal_behavior
     @ requires getBoard() != null;
     @ requires position != null;
     @ requires getBoard().positionExists(position);
     @ requires getBoard().piece(position) == null || getBoard().piece(position) instanceof ChessPiece;
     @ assignable \nothing;
-    @ ensures \result <==> (getBoard().piece(position) == null || ((ChessPiece) getBoard().piece(position)).getColor() != getColor());
+    @ ensures \result <==> (getBoard().piece(position) == null || ((ChessPiece) getBoard().piece(position)).colorModel != colorModel);
     @*/
-    private boolean canMove(Position position){
-        /*@ nullable @*/ ChessPiece p = (ChessPiece)getBoard().piece(position);
-        return  p == null || p.getColor() != getColor();
+    private /*@ pure @*/ boolean canMove(Position position) {
+        return getBoard().piece(position) == null || isThereOpponentPiece(position);
     }
 
     /*@ also
-    @ requires getBoard() != null;
-    @ requires position != null;
-    @ requires getBoard().positionExists(position);
-    @ requires getBoard().getRows() > 0;
-    @ requires getBoard().getColumns() > 0;
+    @ public normal_behavior
+    @ requires positionModel != null;
     @ assignable \nothing;
     @ ensures \result != null;
     @ ensures \fresh(\result);
-    @ ensures \result.length == getBoard().getRows();
+    @ ensures \result.length == boardModel.rows;
     @*/
     @Override
     public boolean[][] possibleMoves() {
-        boolean[][] mat= new boolean[getBoard().getRows()][getBoard().getColumns()];
-        Position p = new Position(0,0);
+        boolean[][] mat = new boolean[getBoard().getRows()][getBoard().getColumns()];
+        Position p = new Position(0, 0);
 
         p.setValues(position.getRow() - 1, position.getColumn() - 2);
         if (getBoard().positionExists(p) && canMove(p)) {
@@ -92,8 +90,6 @@ public class Knight extends ChessPiece {
             mat[p.getRow()][p.getColumn()] = true;
         }
 
-
         return mat;
     }
 }
-

@@ -15,8 +15,10 @@ public class Pawn extends ChessPiece {
     @ requires color != null;
     @ requires chessMatch != null;
     @ assignable \nothing;
-    @ ensures this.board == board;
-    @ ensures this.color == color;
+    @ ensures this.boardModel == board;
+    @ ensures this.positionModel == null;
+    @ ensures this.colorModel == color;
+    @ ensures this.moveCountModel == 0;
     @ ensures this.chessMatch == chessMatch;
     @*/
     public /*@ pure @*/ Pawn(Board board, Color color, ChessMatch chessMatch) {
@@ -25,15 +27,12 @@ public class Pawn extends ChessPiece {
     }
 
     /*@ also
-    @ requires getBoard() != null;
-    @ requires position != null;
-    @ requires getBoard().positionExists(position);
-    @ requires getBoard().getRows() > 0;
-    @ requires getBoard().getColumns() > 0;
+    @ public normal_behavior
+    @ requires positionModel != null;
     @ assignable \nothing;
     @ ensures \result != null;
     @ ensures \fresh(\result);
-    @ ensures \result.length == getBoard().getRows();
+    @ ensures \result.length == boardModel.rows;
     @*/
     @Override
     public boolean[][] possibleMoves() {
