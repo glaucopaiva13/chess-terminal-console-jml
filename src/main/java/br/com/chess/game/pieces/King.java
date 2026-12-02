@@ -11,6 +11,9 @@ import br.com.chess.game.chess.utils.Color;
 public class King extends ChessPiece {
 
     private /*@ spec_public @*/ ChessMatch chessMatch;
+    
+    //@ public invariant chessMatch != null;
+    //@ public constraint chessMatch == \old(chessMatch);
 
     /*@ public normal_behavior
     @ requires board != null;
