@@ -10,7 +10,7 @@ public class ChessException extends BoardException {
     /*@ public normal_behavior
     @ assignable \nothing;
     @*/
-    public /*@ pure @*/ ChessException(String msg){
+    public /*@ pure @*/ ChessException(/*@ nullable @*/ String msg){
         super(msg);
     }
 

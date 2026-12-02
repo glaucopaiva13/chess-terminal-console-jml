@@ -8,7 +8,7 @@ public class BoardException extends RuntimeException {
     /*@ public normal_behavior
     @ assignable \nothing;
     @*/
-    public /*@ pure @*/BoardException(String msg){
+    public /*@ pure @*/BoardException(/*@ nullable @*/ String msg){
         super(msg);
     }
 }
