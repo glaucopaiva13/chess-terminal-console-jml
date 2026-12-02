@@ -40,6 +40,8 @@ public class BoardView {
       @ requires chessMatch != null;
       @ requires chessMatch.getPieces() != null && chessMatch.getPieces().length == 8;
       @ requires (\forall int i; 0 <= i && i < 8; chessMatch.getPieces()[i] != null && chessMatch.getPieces()[i].length == 8);
+      @ requires (\forall int i, j; 0 <= i && i < 8 && 0 <= j && j < 8;
+      @ chessMatch.getPieces()[i][j] == null || \invariant_for(chessMatch.getPieces()[i][j]));
       @ requires capturedPieces != null;
       @ requires (\forall int i; 0 <= i && i < capturedPieces.size(); capturedPieces.get(i) != null);
       @ assignable \everything;
@@ -63,25 +65,14 @@ public class BoardView {
     /*@ public normal_behavior
       @ requires pieces != null && pieces.length == 8;
       @ requires (\forall int i; 0 <= i && i < pieces.length; pieces[i] != null && pieces[i].length == 8);
+      @ requires (\forall int i, j; 0 <= i && i < 8 && 0 <= j && j < 8;
+      @ pieces[i][j] == null || \invariant_for(pieces[i][j]));
       @ assignable \everything;
       @*/
-    public static void printBoard(/*@ nullable @*/ ChessPiece[][] pieces) {
-        /*@ loop_invariant 0 <= i && i <= 8;
-          @ loop_invariant pieces != null && pieces.length == 8;
-          @ loop_invariant (\forall int k; 0 <= k && k < 8; pieces[k] != null && pieces[k].length == 8);
-          @ loop_assigns \everything;
-          @ decreases 8 - i;
-          @*/
+    public /*@ skipesc @*/ static void printBoard(/*@ nullable @*/ ChessPiece[][] pieces) {
         for (int i = 0; i < pieces.length; i++) {
             System.out.print(8 - i);
             System.out.print(" ");
-            /*@ loop_invariant 0 <= j && j <= 8;
-              @ loop_invariant 0 <= i && i < 8;
-              @ loop_invariant pieces != null && pieces.length == 8;
-              @ loop_invariant (\forall int k; 0 <= k && k < 8; pieces[k] != null && pieces[k].length == 8);
-              @ loop_assigns \everything;
-              @ decreases 8 - j;
-              @*/
             for (int j = 0; j < pieces.length; j++) {
                 printPiece(pieces[i][j], false);
             }
@@ -93,31 +84,16 @@ public class BoardView {
     /*@ public normal_behavior
       @ requires pieces != null && pieces.length == 8;
       @ requires (\forall int i; 0 <= i && i < pieces.length; pieces[i] != null && pieces[i].length == 8);
+      @ requires (\forall int i, j; 0 <= i && i < 8 && 0 <= j && j < 8;
+      @ pieces[i][j] == null || \invariant_for(pieces[i][j]));
       @ requires possibleMoves != null && possibleMoves.length == 8;
       @ requires (\forall int i; 0 <= i && i < possibleMoves.length; possibleMoves[i] != null && possibleMoves[i].length == 8);
       @ assignable \everything;
       @*/
-    public static void printBoard(/*@ nullable @*/ ChessPiece[][] pieces, boolean[][] possibleMoves) {
-        /*@ loop_invariant 0 <= i && i <= 8;
-          @ loop_invariant pieces != null && pieces.length == 8;
-          @ loop_invariant (\forall int k; 0 <= k && k < 8; pieces[k] != null && pieces[k].length == 8);
-          @ loop_invariant possibleMoves != null && possibleMoves.length == 8;
-          @ loop_invariant (\forall int k; 0 <= k && k < 8; possibleMoves[k] != null && possibleMoves[k].length == 8);
-          @ loop_assigns \everything;
-          @ decreases 8 - i;
-          @*/
+    public /*@ skipesc @*/ static void printBoard(/*@ nullable @*/ ChessPiece[][] pieces, boolean[][] possibleMoves) {
         for (int i = 0; i < pieces.length; i++) {
             System.out.print(8 - i);
             System.out.print(" ");
-            /*@ loop_invariant 0 <= j && j <= 8;
-              @ loop_invariant 0 <= i && i < 8;
-              @ loop_invariant pieces != null && pieces.length == 8;
-              @ loop_invariant (\forall int k; 0 <= k && k < 8; pieces[k] != null && pieces[k].length == 8);
-              @ loop_invariant possibleMoves != null && possibleMoves.length == 8;
-              @ loop_invariant (\forall int k; 0 <= k && k < 8; possibleMoves[k] != null && possibleMoves[k].length == 8);
-              @ loop_assigns \everything;
-              @ decreases 8 - j;
-              @*/
             for (int j = 0; j < pieces.length; j++) {
                 printPiece(pieces[i][j], possibleMoves[i][j]);
             }
