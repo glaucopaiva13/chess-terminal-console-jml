@@ -18,6 +18,9 @@ public abstract class ChessPiece extends Piece {
     //@ public instance invariant colorModel != null;
     //@ public instance invariant moveCountModel >= 0;
 
+    //@ public instance initially moveCountModel == 0;
+    //@ public instance constraint colorModel == \old(colorModel);
+
     /*@ public normal_behavior
     @ requires board != null;
     @ requires color != null;

@@ -6,6 +6,9 @@ import br.com.chess.game.chess.exceptions.ChessException;
 public class ChessPosition {
     private /*@ spec_public @*/ char column;
     private /*@ spec_public non_null @*/ Integer row;
+    
+    //@ public constraint column == \old(column);
+    //@ public constraint row == \old(row);
 
     /*@ public normal_behavior
     @ requires column >='a';

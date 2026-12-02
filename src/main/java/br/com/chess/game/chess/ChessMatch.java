@@ -34,6 +34,19 @@ public class ChessMatch {
     @ public invariant checkMate ==> check;
     @*/
 
+    //@ public initially turn == 1;
+    //@ public initially currentPlayer == Color.WHITE;
+    //@ public initially !check && !checkMate;
+    //@ public initially enPassantVulnerable == null && promoted == null;
+    //@ public initially piecesOnTheBoard.size() == 32;
+    //@ public initially capturedPieces.isEmpty();
+
+    //@ public constraint board == \old(board);
+    //@ public constraint piecesOnTheBoard == \old(piecesOnTheBoard);
+    //@ public constraint capturedPieces == \old(capturedPieces);
+    //@ public constraint turn >= \old(turn);
+    //@ public constraint \old(checkMate) ==> checkMate;
+
     /*@ public normal_behavior
     @ ensures \result == turn;
     @*/
