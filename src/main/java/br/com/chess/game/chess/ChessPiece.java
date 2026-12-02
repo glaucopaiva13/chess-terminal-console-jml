@@ -6,22 +6,33 @@ import br.com.chess.game.boardgame.Position;
 import br.com.chess.game.chess.utils.Color;
 
 public abstract class ChessPiece extends Piece {
-    private /*@ spec_public @*/ Color color;
-    private /*@ spec_public @*/ int moveCount;
+    //@ public model non_null Color colorModel;
+    //@ public model int moveCountModel;
+
+    private /*@ non_null @*/ Color color; //@ in colorModel;
+    private int moveCount; //@ in moveCountModel;
+
+    //@ private represents colorModel = color;
+    //@ private represents moveCountModel = moveCount;
+
+    //@ public instance invariant colorModel != null;
+    //@ public instance invariant moveCountModel >= 0;
 
     /*@ public normal_behavior
     @ requires board != null;
     @ requires color != null;
-    @ ensures this.color == color;
-    @ ensures this.board == board;
-     */
+    @ ensures this.boardModel == board;
+    @ ensures this.positionModel == null;
+    @ ensures this.colorModel == color;
+    @ ensures this.moveCountModel == 0;
+    @*/
     public /*@ pure @*/ ChessPiece(Board board, Color color) {
         super(board);
         this.color = color;
     }
 
     /*@ public normal_behavior
-    @ ensures \result == color;
+    @ ensures \result == colorModel;
     @ assignable \nothing;
     @*/
     public /*@ spec_pure @*/ Color getColor() {
@@ -29,7 +40,7 @@ public abstract class ChessPiece extends Piece {
     }
 
     /*@ public normal_behavior
-    @ ensures \result == moveCount;
+    @ ensures \result == moveCountModel;
     @ assignable \nothing;
     @*/
     public /*@ pure @*/ int getMoveCount() {
@@ -37,20 +48,20 @@ public abstract class ChessPiece extends Piece {
     }
 
     /*@ public normal_behavior
-    @ requires moveCount < Integer.MAX_VALUE;
-    @ assignable moveCount;
-    @ ensures moveCount == \old(moveCount) + 1;
+    @ requires moveCountModel < Integer.MAX_VALUE;
+    @ assignable moveCountModel;
+    @ ensures moveCountModel == \old(moveCountModel) + 1;
     @*/
-    public void increaseMoveCount(){
+    public void increaseMoveCount() {
         moveCount++;
     }
 
     /*@ public normal_behavior
-    @ requires moveCount > 0;
-    @ assignable moveCount;
-    @ ensures moveCount == \old(moveCount) - 1; 
+    @ requires moveCountModel > 0;
+    @ assignable moveCountModel;
+    @ ensures moveCountModel == \old(moveCountModel) - 1;
     @*/
-    public void decreaseMoveCount(){
+    public void decreaseMoveCount() {
         moveCount--;
     }
 
@@ -60,26 +71,25 @@ public abstract class ChessPiece extends Piece {
     @ requires getBoard().positionExists(position);
     @ requires getBoard().piece(position) == null || getBoard().piece(position) instanceof ChessPiece;
     @ assignable \nothing;
-    @ ensures \result <==> (getBoard().piece(position) != null && ((ChessPiece) getBoard().piece(position)).getColor() != color);
+    @ ensures \result <==> (getBoard().piece(position) != null && ((ChessPiece) getBoard().piece(position)).colorModel != colorModel);
     @*/
     protected /*@ pure @*/ boolean isThereOpponentPiece(Position position) {
         /*@ nullable @*/ ChessPiece p = (ChessPiece)getBoard().piece(position);
-        return p != null && p.getColor() != color;
+        return p != null && p.color != color;
     }
-    
+
     /*@ public normal_behavior
-    @ requires position != null;
-    @ requires 0 <= position.getRow();
-    @ requires position.getRow() < 8;
-    @ requires 0 <= position.getColumn();
-    @ requires position.getColumn() < 8;
+    @ requires positionModel != null;
+    @ requires 0 <= positionModel.getRow();
+    @ requires positionModel.getRow() < 8;
+    @ requires 0 <= positionModel.getColumn();
+    @ requires positionModel.getColumn() < 8;
     @ assignable \nothing;
     @ ensures \result != null;
-    @ ensures \result.getColumn() == (char) ('a' + position.getColumn());
-    @ ensures \result.getRow() == 8 - position.getRow();
+    @ ensures \result.getColumn() == (char) ('a' + positionModel.getColumn());
+    @ ensures \result.getRow() == 8 - positionModel.getRow();
     @*/
-    public /*@ spec_pure @*/ ChessPosition getChessPosition(){
+    public /*@ spec_pure @*/ ChessPosition getChessPosition() {
         return ChessPosition.fromPosition(position);
     }
 }
-
