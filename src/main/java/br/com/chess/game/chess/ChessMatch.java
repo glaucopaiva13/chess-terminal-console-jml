@@ -104,7 +104,9 @@ public class ChessMatch {
         this.board = new Board(8, 8);
         turn = 1;
         currentPlayer = Color.WHITE;
+        //@ assert board != null && board.getRows() == 8 && board.getColumns() == 8;
         initialSetup();
+        //@ assert piecesOnTheBoard.size() == 32;
     }
 
     /*@ public normal_behavior
@@ -195,20 +197,25 @@ public class ChessMatch {
             undoMove(source, target, capturedPiece);
             throw new ChessException("Você não pode se colocar em check");
         }
+        //@ assert !testCheck(currentPlayer);
         ChessPiece movedPiece = (ChessPiece)board.piece(target);
+        //@ assert movedPiece != null;
 
         //#specialmove promotion
         promoted = null;
         if(movedPiece instanceof Pawn){
             if((movedPiece.getColor() == Color.WHITE && target.getRow() == 0 )||(movedPiece.getColor() == Color.BLACK && target.getRow() == 7 )){
                 promoted = (ChessPiece)board.piece(target);
+                //@ assert promoted != null;
                 promoted = replacepromotedPiece("A");
+                //@ assert promoted != null && piecesOnTheBoard.contains(promoted);
             }
         }
 
         check = (testCheck(opponent(currentPlayer))) ? true : false;
 
         if (testCheckMate(opponent(currentPlayer))) {
+            //@ assert check;
             checkMate = true;
         } else {
             nextTurn();
@@ -257,12 +264,15 @@ public class ChessMatch {
         if(!type.equals("T") && !type.equals("A") && !type.equals("C") && !type.equals("B")){
             throw new InvalidParameterException("Tipo invalido de promoção");
         }
+        //@ assert promoted != null;
+        //@ assert type.equals("T") || type.equals("A") || type.equals("C") || type.equals("B");
         Position position = promoted.getChessPosition().toPosition();
         Piece p = board.removePiece(position);
         piecesOnTheBoard.remove(p);
 
         ChessPiece newPiece = newPiece(type, promoted.getColor());
         board.placePiece(newPiece,position);
+        //@ assert newPiece != null && board.piece(position) == newPiece;
         piecesOnTheBoard.add(newPiece);
 
         return newPiece;
@@ -316,6 +326,9 @@ public class ChessMatch {
         if (!board.piece(position).isThereAnyPossibleMove()) {
             throw new ChessException("Não há movimentos possíveis para a peça escolhida");
         }
+        //@ assert board.thereIsAPiece(position);
+        //@ assert currentPlayer == ((ChessPiece) board.piece(position)).getColor();
+        //@ assert board.piece(position).isThereAnyPossibleMove();
     }
 
     /*@ public normal_behavior
@@ -348,9 +361,11 @@ public class ChessMatch {
     //
     private /*@ nullable @*/ Piece makeMove(Position source, Position target) {
         ChessPiece p = (ChessPiece) board.removePiece(source);
+        //@ assert p != null;
         p.increaseMoveCount();
         Piece capturedPiece = board.removePiece(target);
         board.placePiece(p, target);
+        //@ assert board.piece(target) == p;
         if (capturedPiece != null) {
             piecesOnTheBoard.remove(capturedPiece);
             capturedPieces.add(capturedPiece);
@@ -401,8 +416,10 @@ public class ChessMatch {
     //
     private void undoMove(Position source, Position target, /*@ nullable @*/ Piece captured) {
         ChessPiece p = (ChessPiece) board.removePiece(target);
+        //@ assert p != null;
         p.decreaseMoveCount();
         board.placePiece(p, source);
+        //@ assert board.piece(source) == p;
 
         if (captured != null) {
             board.placePiece(captured, target);
@@ -461,6 +478,7 @@ public class ChessMatch {
         if (!board.piece(source).possibleMove(target)) {
             throw new ChessException("A peça escolhida não pode se mover para a posição escolhida");
         }
+        //@ assert board.piece(source).possibleMove(target);
     }
 
     /*@ private normal_behavior
@@ -563,6 +581,7 @@ public class ChessMatch {
         if (!testCheck(color)) {
             return false;
         }
+        //@ assert testCheck(color);
         List<Piece> list = listColorPieces(color);
         for (Piece p : list) {
             boolean[][] mat = p.possibleMoves();
