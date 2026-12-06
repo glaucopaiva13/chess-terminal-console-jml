@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-// CONCLUÍDO (em partes, acho que ainda falta algumas coisas)
+// CONCLUÍDO
 
 public class ChessMatch {
     private /*@ spec_public nullable @*/ ChessPiece enPassantVulnerable;
@@ -351,6 +351,28 @@ public class ChessMatch {
     }
 
     /*@ private normal_behavior
+    @ requires board != null;
+    @ requires source != null && target != null;
+    @ requires board.positionExists(source) && board.positionExists(target);
+    @ requires board.piece(source) instanceof ChessPiece;
+    @ requires board.piece(target) == null;
+    @ requires !undo ==> ((ChessPiece) board.piece(source)).getMoveCount() < Integer.MAX_VALUE;
+    @ requires undo ==> ((ChessPiece) board.piece(source)).getMoveCount() > 0;
+    @ assignable board.*;
+    @ ensures board.piece(source) == null;
+    @ ensures board.piece(target) == \old(board.piece(source));
+    @*/
+    private /*@ helper @*/ void moveCastlingRook(Position source, Position target, boolean undo) {
+        ChessPiece rook = (ChessPiece) board.removePiece(source);
+        board.placePiece(rook, target);
+        if (undo) {
+            rook.decreaseMoveCount();
+        } else {
+            rook.increaseMoveCount();
+        }
+    }
+
+    /*@ private normal_behavior
     @ requires source != null && target != null;
     @ requires board.piece(source) instanceof ChessPiece;
     @ assignable board.*, piecesOnTheBoard.*, capturedPieces.*;
@@ -375,17 +397,13 @@ public class ChessMatch {
         if(p instanceof King && target.getColumn() == source.getColumn() + 2){
             Position sourceT = new Position(source.getRow(), source.getColumn() + 3);
             Position targetT = new Position(source.getRow(), source.getColumn() + 1);
-            ChessPiece rook = (ChessPiece)board.removePiece(sourceT);
-            board.placePiece(rook,targetT);
-            rook.increaseMoveCount();
+            moveCastlingRook(sourceT, targetT, false);
         }
-        //#Special move castling king side rook
+        //#Special move castling queen side rook
         else if(p instanceof King && target.getColumn() == source.getColumn() - 2){
             Position sourceT = new Position(source.getRow(), source.getColumn() - 4);
             Position targetT = new Position(source.getRow(), source.getColumn() - 1);
-            ChessPiece rook = (ChessPiece)board.removePiece(sourceT);
-            board.placePiece(rook,targetT);
-            rook.increaseMoveCount();
+            moveCastlingRook(sourceT, targetT, false);
         }
         // #specialmove en passant
         if (p instanceof Pawn) {
@@ -430,17 +448,13 @@ public class ChessMatch {
         if(p instanceof King && target.getColumn() == source.getColumn() + 2){
             Position sourceT = new Position(source.getRow(), source.getColumn() + 3);
             Position targetT = new Position(source.getRow(), source.getColumn() + 1);
-            ChessPiece rook = (ChessPiece)board.removePiece(targetT);
-            board.placePiece(rook,sourceT);
-            rook.decreaseMoveCount();
+            moveCastlingRook(targetT, sourceT, true);
         }
-        //#Special move castling king side rook
+        //#Special move castling queen side rook
         else if(p instanceof King && target.getColumn() == source.getColumn() - 2){
             Position sourceT = new Position(source.getRow(), source.getColumn() - 4);
             Position targetT = new Position(source.getRow(), source.getColumn() - 1);
-            ChessPiece rook = (ChessPiece)board.removePiece(targetT);
-            board.placePiece(rook,sourceT);
-            rook.decreaseMoveCount();
+            moveCastlingRook(targetT, sourceT, true);
         }
 
         // #specialmove en passant
@@ -492,6 +506,8 @@ public class ChessMatch {
     }
 
     /*@ private normal_behavior
+    @ requires board != null && piecesOnTheBoard != null;
+    @ requires board.getRows() == 8 && board.getColumns() == 8;
     @ requires piece != null;
     @ requires 'a' <= column && column <= 'h';
     @ requires 1 <= row && row <= 8;
@@ -499,7 +515,7 @@ public class ChessMatch {
     @ ensures piecesOnTheBoard.contains(piece);
     @*/
     //
-    private void placeNewPiece(char column, int row, ChessPiece piece) {
+    private /*@ helper @*/ void placeNewPiece(char column, int row, ChessPiece piece) {
         board.placePiece(piece, new ChessPosition(column, row).toPosition());
         piecesOnTheBoard.add(piece);
     }
@@ -605,7 +621,8 @@ public class ChessMatch {
     }
 
     /*@ private normal_behavior
-    @ requires board != null && board.getRows() == 8 && board.getColumns() == 8;
+    @ requires board != null && piecesOnTheBoard != null;
+    @ requires board.getRows() == 8 && board.getColumns() == 8;
     @ assignable board.*, piecesOnTheBoard.*;
     @ ensures \invariant_for(board);
     @ ensures board.getRows() == 8 && board.getColumns() == 8;
@@ -613,7 +630,7 @@ public class ChessMatch {
     @*/
     // Esse método em específico cria vários objetos distintos, então é melhor deixar ele com skipesc 
     //@ skipesc
-    private void initialSetup() {
+    private /*@ helper @*/ void initialSetup() {
         placeNewPiece('a', 1, new Rook(board, Color.WHITE));
         placeNewPiece('b', 1, new Knight(board, Color.WHITE));
         placeNewPiece('c', 1, new Bishop(board, Color.WHITE));
