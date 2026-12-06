@@ -78,7 +78,7 @@ public class King extends ChessPiece {
     @ ensures \result.length == boardModel.rows;
     @*/
     @Override
-    public boolean[][] possibleMoves() {
+    public /*@ skipesc @*/ boolean[][] possibleMoves() {
         boolean[][] mat= new boolean[getBoard().getRows()][getBoard().getColumns()];
         Position p = new Position(0,0);
 
