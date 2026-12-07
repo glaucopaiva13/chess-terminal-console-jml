@@ -9,6 +9,7 @@ import br.com.chess.game.chess.utils.Color;
 // CONCLUÍDO
 
 public class King extends ChessPiece {
+    //@ private represents modelString = "R".chars;
 
     private /*@ spec_public @*/ ChessMatch chessMatch;
     
@@ -39,7 +40,7 @@ public class King extends ChessPiece {
     }
 
     @Override
-    public /*@ skipesc @*/ String toString(){
+    public /*@ pure @*/ String toString(){
         return "R";
     }
 
@@ -77,8 +78,10 @@ public class King extends ChessPiece {
     @ ensures \fresh(\result);
     @ ensures \result.length == boardModel.rows;
     @*/
+    // esse metodo em especifico pode causar estouro de heap na verificação, é melhor verificar ele isoladamente.
+    // Se causar enquanto verifica o projeto como um todo, use a flag -J-Xmx3g
     @Override
-    public /*@ skipesc @*/ boolean[][] possibleMoves() {
+    public boolean[][] possibleMoves() {
         boolean[][] mat= new boolean[getBoard().getRows()][getBoard().getColumns()];
         Position p = new Position(0,0);
 

@@ -54,11 +54,13 @@ public class Position {
     }
 
     /*
-    IMPORTANTE: Segundo a seção 5.1 do manual de referência JML, no geral não é possível usar o metodo toString()
-    em especificações.
-     */
+    * Método com skipesc devido a uma limitação conhecida do OpenJML (Issue #1010 no github):
+    * Object.toString() impõe public normal_behavior e exige representação de modelString,
+    * mas as especificações da JDK no OpenJML não garantem ausência de exceções
+    * na concatenação de strings (+) e conversão de inteiros.
+    */
     @Override
-    public /*@ skipesc @*/String toString() {
+    public /*@ pure skipesc @*/String toString() {
         return row + ", " + column;
     }
 }

@@ -8,6 +8,8 @@ import br.com.chess.game.chess.utils.Color;
 // CONCLUÍDO
 
 public class Knight extends ChessPiece {
+    //@ private represents modelString = "C".chars;
+
     /*@ public normal_behavior
     @ requires board != null;
     @ requires color != null;
@@ -21,7 +23,7 @@ public class Knight extends ChessPiece {
         super(board, color);
     }
 
-    public /*@ skipesc @*/ String toString() {
+    public /*@ pure @*/ String toString() {
         return "C";
     }
 

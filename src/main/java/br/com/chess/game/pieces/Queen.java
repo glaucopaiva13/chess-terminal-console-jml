@@ -8,6 +8,7 @@ import br.com.chess.game.chess.utils.Color;
 // CONCLUÍDO
 
 public class Queen extends ChessPiece {
+    //@ private represents modelString = "A".chars;
 
     /*@ public normal_behavior
     @ requires board != null;
@@ -22,7 +23,7 @@ public class Queen extends ChessPiece {
         super(board, color);
     }
 
-    public /*@ skipesc @*/ String toString(){
+    public /*@ pure @*/ String toString(){
         return "A";
     }
 

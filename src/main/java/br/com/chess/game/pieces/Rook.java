@@ -8,6 +8,7 @@ import br.com.chess.game.chess.utils.Color;
 // CONCLUÍDO
 
 public class Rook extends ChessPiece {
+    //@ private represents modelString = "T".chars;
 
     /*@ public normal_behavior
     @ requires board != null;
@@ -23,7 +24,7 @@ public class Rook extends ChessPiece {
     }
 
     @Override
-    public /*@ skipesc @*/ String toString(){
+    public /*@ pure @*/ String toString(){
         return "T";
     }
 

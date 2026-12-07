@@ -8,6 +8,8 @@ import br.com.chess.game.chess.utils.Color;
 // CONCLUÍDO
 
 public class Bishop extends ChessPiece {
+    //@ private represents modelString = "B".chars;
+
     /*@ public normal_behavior
     @ requires board != null;
     @ requires color != null;
@@ -79,7 +81,7 @@ public class Bishop extends ChessPiece {
     }
 
     @Override
-    public /*@ skipesc @*/ String toString(){
+    public /*@ pure @*/ String toString(){
         return "B";
     }
 }

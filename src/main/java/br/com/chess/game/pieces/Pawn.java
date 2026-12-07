@@ -7,6 +7,7 @@ import br.com.chess.game.chess.ChessPiece;
 import br.com.chess.game.chess.utils.Color;
 
 public class Pawn extends ChessPiece {
+    //@ private represents modelString = "P".chars;
 
     private /*@ spec_public @*/ ChessMatch chessMatch;
 
@@ -107,7 +108,7 @@ public class Pawn extends ChessPiece {
     }
 
     @Override
-    public /*@ skipesc @*/ String toString(){
+    public /*@ pure @*/ String toString(){
         return "P";
     }
 }
