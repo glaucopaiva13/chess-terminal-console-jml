@@ -8,7 +8,7 @@
 
 The project was created with the intuition of learning better to linguagem Java and deepened the knowledge of guidance to objects.
 
-
+The project also includes formal specifications written using OpenJML, developed by Glauco Paiva.
 
 Classes were made by Professor Nélio Alves, on course [Java COMPLETO 2020 Programação Orientada a Objetos +Projetos](https://www.udemy.com/course/java-curso-completo/)
 
